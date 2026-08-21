@@ -46,8 +46,10 @@ http://localhost:8000
 
 ## 🔌 Conexión con el Backend
 
-El frontend se comunica con el endpoint:
-- **POST** `http://127.0.0.1:5000/api/calculate`
+El frontend se comunica de manera predeterminada con la API desplegada en Render:
+- **URL Base:** `https://smartcback.onrender.com`
+- **POST** `https://smartcback.onrender.com/api/calculate`
+- **GET** `https://smartcback.onrender.com/api/rates`
 
 **Estructura del cuerpo de la petición (JSON):**
 ```json

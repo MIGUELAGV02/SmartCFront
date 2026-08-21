@@ -1,4 +1,6 @@
-const API_URL = "http://127.0.0.1:5000/api/calculate";
+const API_BASE = "https://smartcback.onrender.com";
+const API_URL = `${API_BASE}/api/calculate`;
+const RATES_URL = `${API_BASE}/api/rates`;
 
 document.addEventListener("DOMContentLoaded", () => {
     const loanForm = document.getElementById("loan-form");
@@ -14,17 +16,56 @@ document.addEventListener("DOMContentLoaded", () => {
     const placeholderState = document.getElementById("placeholder-state");
     const resultsContent = document.getElementById("results-content");
 
+    let slowRequestTimer = null;
+
+    // Pre-cargar tipos de cambio al cargar la página (despierta el servicio en Render si estaba dormido)
+    preloadRates();
+
     const termChips = document.querySelectorAll(".btn-chip");
     termChips.forEach(chip => {
         chip.addEventListener("click", () => {
+            termChips.forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
             termInput.value = chip.getAttribute("data-months");
             termInput.focus();
+        });
+    });
+
+    termInput.addEventListener("input", () => {
+        termChips.forEach(chip => {
+            if (chip.getAttribute("data-months") === termInput.value.trim()) {
+                chip.classList.add("active");
+            } else {
+                chip.classList.remove("active");
+            }
         });
     });
 
     const formatMXN = (val) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(val);
     const formatUSD = (val) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
     const formatEUR = (val) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(val);
+
+    async function preloadRates() {
+        try {
+            const response = await fetch(RATES_URL);
+            const result = await response.json();
+            if (result.success && result.rates) {
+                updateRatesDisplay(result.rates);
+            }
+        } catch (e) {
+            console.log("Inicializando conexión con la API en Render...", e);
+        }
+    }
+
+    function updateRatesDisplay(rates) {
+        if (!rates) return;
+        const rateMXN = rates.MXN ? Number(rates.MXN).toFixed(4) : "-";
+        const rateEUR = rates.EUR ? Number(rates.EUR).toFixed(4) : "-";
+        const rateMxnEl = document.getElementById("rate-mxn");
+        const rateEurEl = document.getElementById("rate-eur");
+        if (rateMxnEl) rateMxnEl.textContent = rateMXN;
+        if (rateEurEl) rateEurEl.textContent = rateEUR;
+    }
 
     loanForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -78,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Error al conectar con la API:", err);
             showError(
                 err.message.includes("Failed to fetch") || err.message.includes("NetworkError")
-                    ? "No se pudo conectar con el servidor backend (Flask). Asegúrate de que esté corriendo en http://127.0.0.1:5000"
+                    ? "No se pudo conectar con el servidor backend en Render (https://smartcback.onrender.com). Si el servidor estaba inactivo, puede demorar unos segundos en reactivarse. Por favor, intenta de nuevo."
                     : err.message
             );
         } finally {
@@ -104,10 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("res-total-eur").textContent = formatEUR(data.total_payment.EUR);
 
         if (data.rates) {
-            const rateMXN = data.rates.MXN ? data.rates.MXN.toFixed(4) : "-";
-            const rateEUR = data.rates.EUR ? data.rates.EUR.toFixed(4) : "-";
-            document.getElementById("rate-mxn").textContent = rateMXN;
-            document.getElementById("rate-eur").textContent = rateEUR;
+            updateRatesDisplay(data.rates);
         }
 
         placeholderState.style.display = "none";
@@ -116,8 +154,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setLoading(isLoading) {
         btnCalculate.disabled = isLoading;
-        btnText.style.display = isLoading ? "none" : "inline";
-        btnLoader.style.display = isLoading ? "inline" : "none";
+        if (isLoading) {
+            btnText.style.display = "none";
+            btnLoader.style.display = "inline";
+            btnLoader.textContent = "Calculando...";
+            
+            // Si toma más de 3 segundos por cold-start de Render
+            slowRequestTimer = setTimeout(() => {
+                btnLoader.textContent = "Conectando con Render...";
+            }, 3000);
+        } else {
+            if (slowRequestTimer) {
+                clearTimeout(slowRequestTimer);
+                slowRequestTimer = null;
+            }
+            btnText.style.display = "inline";
+            btnLoader.style.display = "none";
+            btnLoader.textContent = "Calculando...";
+        }
     }
 
     function showError(msg) {
