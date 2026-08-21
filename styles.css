@@ -1,7 +1,3 @@
-/* ==========================================================
-   SmartCredit - Estilos Limpios y Modernos
-   ========================================================== */
-
 :root {
     --bg-main: #f4f6f9;
     --bg-card: #ffffff;
@@ -54,7 +50,6 @@ body {
     margin: 0 auto;
 }
 
-/* Header */
 .app-header {
     text-align: center;
     margin-bottom: 28px;
@@ -84,7 +79,6 @@ body {
     font-size: 15px;
 }
 
-/* Grid Layout */
 .calculator-grid {
     display: grid;
     grid-template-columns: 1fr 1.25fr;
@@ -98,7 +92,6 @@ body {
     }
 }
 
-/* Cards */
 .card {
     background: var(--bg-card);
     border-radius: var(--radius-lg);
@@ -114,7 +107,6 @@ body {
     color: var(--text-primary);
 }
 
-/* Forms */
 .form-group {
     margin-bottom: 18px;
 }
@@ -157,7 +149,6 @@ input[type="number"]:focus, select:focus {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Quick Term Chips */
 .quick-terms {
     display: flex;
     gap: 6px;
@@ -183,7 +174,6 @@ input[type="number"]:focus, select:focus {
     border-color: var(--primary);
 }
 
-/* Submit Button */
 .btn-primary {
     width: 100%;
     background-color: var(--primary);
@@ -214,7 +204,6 @@ input[type="number"]:focus, select:focus {
     cursor: not-allowed;
 }
 
-/* Alert Box */
 .alert-box {
     margin-top: 14px;
     padding: 10px 14px;
@@ -229,7 +218,6 @@ input[type="number"]:focus, select:focus {
     border: 1px solid #fecaca;
 }
 
-/* Placeholder / Empty State */
 .empty-state {
     text-align: center;
     padding: 48px 20px;
@@ -254,7 +242,6 @@ input[type="number"]:focus, select:focus {
     margin: 0 auto;
 }
 
-/* Results Content */
 .results-header {
     display: flex;
     justify-content: space-between;
@@ -276,7 +263,6 @@ input[type="number"]:focus, select:focus {
     border: 1px solid #a7f3d0;
 }
 
-/* Currency Cards Grid */
 .currency-cards-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -340,7 +326,6 @@ input[type="number"]:focus, select:focus {
     color: var(--text-muted);
 }
 
-/* Breakdown Table */
 .breakdown-section h3 {
     font-size: 14px;
     font-weight: 600;
@@ -390,7 +375,6 @@ input[type="number"]:focus, select:focus {
     border-bottom: none;
 }
 
-/* Rates Footer */
 .rates-footer {
     margin-top: 18px;
     font-size: 11px;
